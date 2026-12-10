@@ -1,0 +1,10 @@
+{
+  "name": "LuminaFind",
+  "description": "AI-powered Lost & Found platform featuring a 4-stage Gemini detective workflow, spatio-temporal semantic matching, blind ownership verification, and an Apple-inspired Liquid Glass interface.",
+  "requestFramePermissions": [
+    "geolocation"
+  ],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

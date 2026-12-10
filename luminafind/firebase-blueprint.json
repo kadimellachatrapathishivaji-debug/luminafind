@@ -1,0 +1,485 @@
+{
+  "entities": {
+    "UserPublic": {
+      "title": "UserPublic",
+      "description": "Public profile record for a LuminaFind user (isolated from PII).",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "minLength": 1,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "maxLength": 100,
+          "minLength": 1
+        },
+        "photoURL": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "displayName", "createdAt"]
+    },
+    "UserPrivate": {
+      "title": "UserPrivate",
+      "description": "Private PII record for a LuminaFind user.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "minLength": 1,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "maxLength": 254,
+          "minLength": 3
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "email", "createdAt"]
+    },
+    "ItemReport": {
+      "title": "ItemReport",
+      "description": "Lost or Found item report processed by the Vision & Intake Agent.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 128,
+          "minLength": 1,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "minLength": 1,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "reporterName": {
+          "type": "string",
+          "maxLength": 100,
+          "minLength": 1
+        },
+        "type": {
+          "type": "string",
+          "enum": ["lost", "found"],
+          "maxLength": 10
+        },
+        "status": {
+          "type": "string",
+          "enum": ["Reported", "Matched", "Pending Verification", "Verified", "Recovered"],
+          "maxLength": 32
+        },
+        "title": {
+          "type": "string",
+          "maxLength": 120,
+          "minLength": 3
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 1200,
+          "minLength": 10
+        },
+        "category": {
+          "type": "string",
+          "maxLength": 60,
+          "minLength": 2
+        },
+        "primaryColor": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "secondaryColor": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "brandModel": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "distinctiveMarks": {
+          "type": "string",
+          "maxLength": 400
+        },
+        "locationName": {
+          "type": "string",
+          "maxLength": 140,
+          "minLength": 2
+        },
+        "latitude": {
+          "type": "number"
+        },
+        "longitude": {
+          "type": "number"
+        },
+        "eventTimestamp": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "imageUrl": {
+          "type": "string",
+          "maxLength": 350000
+        },
+        "finderQuestions": {
+          "type": "array",
+          "maxLength": 3
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "ownerId",
+        "reporterName",
+        "type",
+        "status",
+        "title",
+        "description",
+        "category",
+        "locationName",
+        "latitude",
+        "longitude",
+        "eventTimestamp",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ItemSecret": {
+      "title": "ItemSecret",
+      "description": "Private verification traits extracted by the Vision & Intake Agent for a found item.",
+      "type": "object",
+      "properties": {
+        "itemId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "verificationTraits": {
+          "type": "array",
+          "maxLength": 3
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["itemId", "ownerId", "verificationTraits", "createdAt"]
+    },
+    "ItemMatch": {
+      "title": "ItemMatch",
+      "description": "Spatio-temporal and semantic match record between a lost item and a found item.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "lostItemId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "foundItemId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "overallScore": {
+          "type": "number"
+        },
+        "semanticScore": {
+          "type": "number"
+        },
+        "spatialScore": {
+          "type": "number"
+        },
+        "temporalScore": {
+          "type": "number"
+        },
+        "distanceKm": {
+          "type": "number"
+        },
+        "timeDeltaHours": {
+          "type": "number"
+        },
+        "reasoning": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "status": {
+          "type": "string",
+          "enum": ["Matched", "Pending Verification", "Verified", "Rejected", "Recovered"],
+          "maxLength": 32
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "lostItemId",
+        "foundItemId",
+        "ownerId",
+        "overallScore",
+        "semanticScore",
+        "spatialScore",
+        "temporalScore",
+        "distanceKm",
+        "timeDeltaHours",
+        "reasoning",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "VerificationRecord": {
+      "title": "VerificationRecord",
+      "description": "Blind ownership verification challenge and evaluation record.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "matchId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "claimantId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "verdict": {
+          "type": "string",
+          "enum": ["pending", "verified", "rejected"],
+          "maxLength": 20
+        },
+        "confidence": {
+          "type": "number"
+        },
+        "reasoning": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "handoffSummary": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "matchId",
+        "claimantId",
+        "verdict",
+        "confidence",
+        "reasoning",
+        "handoffSummary",
+        "createdAt"
+      ]
+    },
+    "UserNotification": {
+      "title": "UserNotification",
+      "description": "In-app notification generated by the Recovery & Notification Agent.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "recipientId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "senderId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "maxLength": 140
+        },
+        "message": {
+          "type": "string",
+          "maxLength": 600
+        },
+        "read": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["id", "recipientId", "senderId", "title", "message", "read", "createdAt"]
+    },
+    "ChannelMessage": {
+      "title": "ChannelMessage",
+      "description": "Interactive Discord-style community Finder Lounge message and photo drop.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 128,
+          "minLength": 1,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "channelId": {
+          "type": "string",
+          "enum": [
+            "general-sightings",
+            "found-photo-drops",
+            "timepieces-jewelry",
+            "tech-audio-gear",
+            "bags-keys-documents"
+          ],
+          "maxLength": 40
+        },
+        "senderId": {
+          "type": "string",
+          "maxLength": 128,
+          "minLength": 1,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "senderName": {
+          "type": "string",
+          "maxLength": 100,
+          "minLength": 1
+        },
+        "senderRole": {
+          "type": "string",
+          "enum": ["Finder", "Owner Searching", "Community Detective"],
+          "maxLength": 32
+        },
+        "postType": {
+          "type": "string",
+          "enum": ["found_photo_drop", "lost_inquiry", "verification_reply"],
+          "maxLength": 32
+        },
+        "message": {
+          "type": "string",
+          "maxLength": 800,
+          "minLength": 2
+        },
+        "locationName": {
+          "type": "string",
+          "maxLength": 140,
+          "minLength": 2
+        },
+        "imageUrl": {
+          "type": "string",
+          "maxLength": 350000
+        },
+        "linkedItemId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "verificationQuestionPrompt": {
+          "type": "string",
+          "maxLength": 240
+        },
+        "sightedCount": {
+          "type": "number"
+        },
+        "helpfulCount": {
+          "type": "number"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "channelId",
+        "senderId",
+        "senderName",
+        "senderRole",
+        "postType",
+        "message",
+        "locationName",
+        "sightedCount",
+        "helpfulCount",
+        "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserPublic" },
+      "description": "Public user profile data isolated from PII."
+    },
+    "/users/{userId}/private/{docId}": {
+      "schema": { "$ref": "#/entities/UserPrivate" },
+      "description": "Strictly isolated PII subcollection readable only by the owner."
+    },
+    "/items/{itemId}": {
+      "schema": { "$ref": "#/entities/ItemReport" },
+      "description": "Lost and found item reports without hidden verification traits."
+    },
+    "/item_secrets/{itemId}": {
+      "schema": { "$ref": "#/entities/ItemSecret" },
+      "description": "Private verification traits readable only by the reporter."
+    },
+    "/matches/{matchId}": {
+      "schema": { "$ref": "#/entities/ItemMatch" },
+      "description": "Spatio-temporal and semantic matches scoped to ownerId."
+    },
+    "/verifications/{verificationId}": {
+      "schema": { "$ref": "#/entities/VerificationRecord" },
+      "description": "Ownership verification audit logs scoped to claimantId."
+    },
+    "/notifications/{notificationId}": {
+      "schema": { "$ref": "#/entities/UserNotification" },
+      "description": "Real-time notifications scoped to recipientId."
+    },
+    "/channel_messages/{messageId}": {
+      "schema": { "$ref": "#/entities/ChannelMessage" },
+      "description": "Discord-style community Finder Lounge channel messages and found-item photo drops."
+    }
+  }
+}

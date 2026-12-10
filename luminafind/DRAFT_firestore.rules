@@ -1,0 +1,422 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Pillar 1 & Phase 4.1: Global Safety Net (Default-Deny Catch-All)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Phase 3: Reusable Hardened Global Helpers
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(uid) {
+      return isVerifiedUser() && request.auth.uid == uid;
+    }
+
+    // Validation Blueprint: UserPublic (/users/{userId})
+    function isValidUserPublic(data) {
+      return data.keys().hasAll(['uid', 'displayName', 'createdAt']) &&
+        data.keys().hasOnly(['uid', 'displayName', 'photoURL', 'createdAt']) &&
+        isValidId(data.uid) &&
+        data.uid == request.auth.uid &&
+        data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 100 &&
+        (!('photoURL' in data) || (data.photoURL is string && data.photoURL.size() <= 500)) &&
+        data.createdAt is timestamp;
+    }
+
+    // Validation Blueprint: UserPrivate (/users/{userId}/private/{docId})
+    function isValidUserPrivate(data) {
+      return data.keys().hasAll(['uid', 'email', 'createdAt']) &&
+        data.keys().hasOnly(['uid', 'email', 'createdAt']) &&
+        isValidId(data.uid) &&
+        data.uid == request.auth.uid &&
+        data.email is string && data.email.size() >= 3 && data.email.size() <= 254 &&
+        data.createdAt is timestamp;
+    }
+
+    // Validation Blueprint: ItemReport (/items/{itemId})
+    function isValidItemReport(data) {
+      return data.keys().hasAll([
+          'id', 'ownerId', 'reporterName', 'type', 'status', 'title',
+          'description', 'category', 'locationName', 'latitude',
+          'longitude', 'eventTimestamp', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id', 'ownerId', 'reporterName', 'type', 'status', 'title',
+          'description', 'category', 'primaryColor', 'secondaryColor',
+          'brandModel', 'distinctiveMarks', 'locationName', 'latitude',
+          'longitude', 'eventTimestamp', 'imageUrl', 'finderQuestions',
+          'createdAt', 'updatedAt'
+        ]) &&
+        isValidId(data.id) &&
+        isValidId(data.ownerId) &&
+        data.ownerId == request.auth.uid &&
+        data.reporterName is string && data.reporterName.size() >= 1 && data.reporterName.size() <= 100 &&
+        data.type is string && data.type.size() <= 10 && data.type in ['lost', 'found'] &&
+        data.status is string && data.status.size() <= 32 &&
+        data.status in ['Reported', 'Matched', 'Pending Verification', 'Verified', 'Recovered'] &&
+        data.title is string && data.title.size() >= 3 && data.title.size() <= 120 &&
+        data.description is string && data.description.size() >= 10 && data.description.size() <= 1200 &&
+        data.category is string && data.category.size() >= 2 && data.category.size() <= 60 &&
+        (!('primaryColor' in data) || (data.primaryColor is string && data.primaryColor.size() <= 40)) &&
+        (!('secondaryColor' in data) || (data.secondaryColor is string && data.secondaryColor.size() <= 40)) &&
+        (!('brandModel' in data) || (data.brandModel is string && data.brandModel.size() <= 100)) &&
+        (!('distinctiveMarks' in data) || (data.distinctiveMarks is string && data.distinctiveMarks.size() <= 400)) &&
+        data.locationName is string && data.locationName.size() >= 2 && data.locationName.size() <= 140 &&
+        (data.latitude is number || data.latitude is int || data.latitude is float) &&
+        data.latitude >= -90 && data.latitude <= 90 &&
+        (data.longitude is number || data.longitude is int || data.longitude is float) &&
+        data.longitude >= -180 && data.longitude <= 180 &&
+        data.eventTimestamp is string && data.eventTimestamp.size() >= 4 && data.eventTimestamp.size() <= 40 &&
+        (!('imageUrl' in data) || (data.imageUrl is string && data.imageUrl.size() <= 350000)) &&
+        (!('finderQuestions' in data) || (data.finderQuestions is list && data.finderQuestions.size() <= 3)) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    // Validation Blueprint: ItemSecret (/item_secrets/{itemId})
+    function isValidItemSecret(data) {
+      return data.keys().hasAll(['itemId', 'ownerId', 'verificationTraits', 'createdAt']) &&
+        data.keys().hasOnly(['itemId', 'ownerId', 'verificationTraits', 'createdAt']) &&
+        isValidId(data.itemId) &&
+        isValidId(data.ownerId) &&
+        data.ownerId == request.auth.uid &&
+        data.verificationTraits is list &&
+        data.verificationTraits.size() >= 1 &&
+        data.verificationTraits.size() <= 3 &&
+        data.verificationTraits[0] is string &&
+        data.verificationTraits[0].size() >= 2 &&
+        data.verificationTraits[0].size() <= 240 &&
+        data.createdAt is timestamp;
+    }
+
+    // Validation Blueprint: ItemMatch (/matches/{matchId})
+    function isValidItemMatch(data) {
+      return data.keys().hasAll([
+          'id', 'lostItemId', 'foundItemId', 'ownerId', 'overallScore',
+          'semanticScore', 'spatialScore', 'temporalScore', 'distanceKm',
+          'timeDeltaHours', 'reasoning', 'status', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id', 'lostItemId', 'foundItemId', 'ownerId', 'overallScore',
+          'semanticScore', 'spatialScore', 'temporalScore', 'distanceKm',
+          'timeDeltaHours', 'reasoning', 'status', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidId(data.id) &&
+        isValidId(data.lostItemId) &&
+        isValidId(data.foundItemId) &&
+        isValidId(data.ownerId) &&
+        data.ownerId == request.auth.uid &&
+        (data.overallScore is number || data.overallScore is int || data.overallScore is float) &&
+        data.overallScore >= 0 && data.overallScore <= 100 &&
+        (data.semanticScore is number || data.semanticScore is int || data.semanticScore is float) &&
+        (data.spatialScore is number || data.spatialScore is int || data.spatialScore is float) &&
+        (data.temporalScore is number || data.temporalScore is int || data.temporalScore is float) &&
+        (data.distanceKm is number || data.distanceKm is int || data.distanceKm is float) &&
+        (data.timeDeltaHours is number || data.timeDeltaHours is int || data.timeDeltaHours is float) &&
+        data.reasoning is string && data.reasoning.size() >= 3 && data.reasoning.size() <= 1000 &&
+        data.status is string && data.status.size() <= 32 &&
+        data.status in ['Matched', 'Pending Verification', 'Verified', 'Rejected', 'Recovered'] &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    // Validation Blueprint: VerificationRecord (/verifications/{verificationId})
+    function isValidVerificationRecord(data) {
+      return data.keys().hasAll([
+          'id', 'matchId', 'claimantId', 'verdict', 'confidence',
+          'reasoning', 'handoffSummary', 'createdAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id', 'matchId', 'claimantId', 'verdict', 'confidence',
+          'reasoning', 'handoffSummary', 'createdAt'
+        ]) &&
+        isValidId(data.id) &&
+        isValidId(data.matchId) &&
+        isValidId(data.claimantId) &&
+        data.claimantId == request.auth.uid &&
+        data.verdict is string && data.verdict.size() <= 20 &&
+        data.verdict in ['pending', 'verified', 'rejected'] &&
+        (data.confidence is number || data.confidence is int || data.confidence is float) &&
+        data.confidence >= 0 && data.confidence <= 100 &&
+        data.reasoning is string && data.reasoning.size() <= 1000 &&
+        data.handoffSummary is string && data.handoffSummary.size() <= 1000 &&
+        data.createdAt is timestamp;
+    }
+
+    // Validation Blueprint: UserNotification (/notifications/{notificationId})
+    function isValidUserNotification(data) {
+      return data.keys().hasAll([
+          'id', 'recipientId', 'senderId', 'title', 'message', 'read', 'createdAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id', 'recipientId', 'senderId', 'title', 'message', 'read', 'createdAt'
+        ]) &&
+        isValidId(data.id) &&
+        isValidId(data.recipientId) &&
+        isValidId(data.senderId) &&
+        data.senderId == request.auth.uid &&
+        data.title is string && data.title.size() >= 2 && data.title.size() <= 140 &&
+        data.message is string && data.message.size() >= 2 && data.message.size() <= 600 &&
+        data.read is bool &&
+        data.createdAt is timestamp;
+    }
+
+    // Validation Blueprint: ChannelMessage (/channel_messages/{messageId})
+    function isValidChannelMessage(data) {
+      return data.keys().hasAll([
+          'id', 'channelId', 'senderId', 'senderName', 'senderRole',
+          'postType', 'message', 'locationName', 'sightedCount',
+          'helpfulCount', 'createdAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id', 'channelId', 'senderId', 'senderName', 'senderRole',
+          'postType', 'message', 'locationName', 'imageUrl',
+          'linkedItemId', 'verificationQuestionPrompt', 'sightedCount',
+          'helpfulCount', 'createdAt'
+        ]) &&
+        isValidId(data.id) &&
+        data.channelId is string && data.channelId.size() <= 40 &&
+        data.channelId in [
+          'general-sightings',
+          'found-photo-drops',
+          'timepieces-jewelry',
+          'tech-audio-gear',
+          'bags-keys-documents'
+        ] &&
+        isValidId(data.senderId) &&
+        data.senderId == request.auth.uid &&
+        data.senderName is string && data.senderName.size() >= 1 && data.senderName.size() <= 100 &&
+        data.senderRole is string && data.senderRole.size() <= 32 &&
+        data.senderRole in ['Finder', 'Owner Searching', 'Community Detective'] &&
+        data.postType is string && data.postType.size() <= 32 &&
+        data.postType in ['found_photo_drop', 'lost_inquiry', 'verification_reply'] &&
+        data.message is string && data.message.size() >= 2 && data.message.size() <= 800 &&
+        data.locationName is string && data.locationName.size() >= 2 && data.locationName.size() <= 140 &&
+        (!('imageUrl' in data) || (data.imageUrl is string && data.imageUrl.size() <= 350000)) &&
+        (!('linkedItemId' in data) || isValidId(data.linkedItemId)) &&
+        (!('verificationQuestionPrompt' in data) || (data.verificationQuestionPrompt is string && data.verificationQuestionPrompt.size() <= 240)) &&
+        (data.sightedCount is number || data.sightedCount is int || data.sightedCount is float) &&
+        data.sightedCount >= 0 && data.sightedCount <= 100000 &&
+        (data.helpfulCount is number || data.helpfulCount is int || data.helpfulCount is float) &&
+        data.helpfulCount >= 0 && data.helpfulCount <= 100000 &&
+        data.createdAt is timestamp;
+    }
+
+    // Collection 1: Public User Profiles (/users/{userId})
+    match /users/{userId} {
+      allow get: if isSignedIn() && isValidId(userId) && (resource == null || existing().uid == userId);
+      allow create: if isOwner(userId) &&
+        isValidId(userId) &&
+        isValidUserPublic(incoming()) &&
+        incoming().uid == userId &&
+        incoming().createdAt == request.time;
+      allow update: if isOwner(userId) &&
+        isValidId(userId) &&
+        isValidUserPublic(incoming()) &&
+        incoming().uid == existing().uid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'photoURL']);
+
+      // Subcollection 1A: Isolated User PII (/users/{userId}/private/{docId})
+      match /private/{docId} {
+        allow get: if isOwner(userId) &&
+          isValidId(userId) &&
+          isValidId(docId) &&
+          (resource == null || existing().uid == request.auth.uid) &&
+          get(/databases/$(database)/documents/users/$(userId)).data.uid == request.auth.uid;
+        allow create: if isOwner(userId) &&
+          isValidId(userId) &&
+          isValidId(docId) &&
+          isValidUserPrivate(incoming()) &&
+          incoming().uid == userId &&
+          incoming().createdAt == request.time &&
+          exists(/databases/$(database)/documents/users/$(userId));
+        allow update: if isOwner(userId) &&
+          isValidId(userId) &&
+          isValidId(docId) &&
+          isValidUserPrivate(incoming()) &&
+          incoming().uid == existing().uid &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['email']) &&
+          get(/databases/$(database)/documents/users/$(userId)).data.uid == request.auth.uid;
+      }
+    }
+
+    // Collection 2: Lost & Found Item Reports (/items/{itemId})
+    match /items/{itemId} {
+      allow get: if isSignedIn() &&
+        isValidId(itemId) &&
+        (resource == null || existing().status in ['Reported', 'Matched', 'Pending Verification', 'Verified', 'Recovered']);
+      allow list: if isSignedIn() &&
+        (resource.data.ownerId == request.auth.uid ||
+         resource.data.status in ['Reported', 'Matched', 'Pending Verification', 'Verified', 'Recovered']);
+      allow create: if isVerifiedUser() &&
+        isValidId(itemId) &&
+        isValidItemReport(incoming()) &&
+        incoming().id == itemId &&
+        incoming().status in ['Reported', 'Matched'] &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser() &&
+        isValidId(itemId) &&
+        isValidItemReport(incoming()) &&
+        existing().ownerId == request.auth.uid &&
+        existing().status != 'Recovered' &&
+        incoming().id == existing().id &&
+        incoming().ownerId == existing().ownerId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time && (
+          // Action 1: Status Progression
+          (incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])) ||
+          // Action 2: Description or Metadata Refinement
+          (incoming().diff(existing()).affectedKeys().hasOnly(['title', 'description', 'locationName', 'updatedAt']))
+        );
+      allow delete: if isVerifiedUser() &&
+        isValidId(itemId) &&
+        existing().ownerId == request.auth.uid &&
+        existing().status != 'Recovered';
+    }
+
+    // Collection 3: Private Found-Item Verification Secrets (/item_secrets/{itemId})
+    match /item_secrets/{itemId} {
+      allow get: if isVerifiedUser() &&
+        isValidId(itemId) &&
+        (resource == null || existing().ownerId == request.auth.uid);
+      allow create: if isVerifiedUser() &&
+        isValidId(itemId) &&
+        isValidItemSecret(incoming()) &&
+        incoming().itemId == itemId &&
+        incoming().createdAt == request.time &&
+        exists(/databases/$(database)/documents/items/$(itemId));
+    }
+
+    // Collection 4: Spatio-Temporal & Semantic Matches (/matches/{matchId})
+    match /matches/{matchId} {
+      allow get: if isSignedIn() &&
+        isValidId(matchId) &&
+        (resource == null || existing().ownerId == request.auth.uid);
+      allow list: if isSignedIn() &&
+        resource.data.ownerId == request.auth.uid;
+      allow create: if isVerifiedUser() &&
+        isValidId(matchId) &&
+        isValidItemMatch(incoming()) &&
+        incoming().id == matchId &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        exists(/databases/$(database)/documents/items/$(incoming().lostItemId)) &&
+        exists(/databases/$(database)/documents/items/$(incoming().foundItemId));
+      allow update: if isVerifiedUser() &&
+        isValidId(matchId) &&
+        isValidItemMatch(incoming()) &&
+        existing().ownerId == request.auth.uid &&
+        existing().status != 'Recovered' &&
+        existing().status != 'Rejected' &&
+        incoming().id == existing().id &&
+        incoming().ownerId == existing().ownerId &&
+        incoming().lostItemId == existing().lostItemId &&
+        incoming().foundItemId == existing().foundItemId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']);
+    }
+
+    // Collection 5: Ownership Verification Records (/verifications/{verificationId})
+    match /verifications/{verificationId} {
+      allow get: if isSignedIn() &&
+        isValidId(verificationId) &&
+        (resource == null || existing().claimantId == request.auth.uid);
+      allow list: if isSignedIn() &&
+        resource.data.claimantId == request.auth.uid;
+      allow create: if isVerifiedUser() &&
+        isValidId(verificationId) &&
+        isValidVerificationRecord(incoming()) &&
+        incoming().id == verificationId &&
+        incoming().createdAt == request.time &&
+        exists(/databases/$(database)/documents/matches/$(incoming().matchId));
+    }
+
+    // Collection 6: Recovery & Agent Notifications (/notifications/{notificationId})
+    match /notifications/{notificationId} {
+      allow get: if isSignedIn() &&
+        isValidId(notificationId) &&
+        (resource == null || existing().recipientId == request.auth.uid);
+      allow list: if isSignedIn() &&
+        resource.data.recipientId == request.auth.uid;
+      allow create: if isVerifiedUser() &&
+        isValidId(notificationId) &&
+        isValidUserNotification(incoming()) &&
+        incoming().id == notificationId &&
+        incoming().recipientId == request.auth.uid &&
+        incoming().createdAt == request.time;
+      allow update: if isVerifiedUser() &&
+        isValidId(notificationId) &&
+        isValidUserNotification(incoming()) &&
+        existing().recipientId == request.auth.uid &&
+        existing().read == false &&
+        incoming().id == existing().id &&
+        incoming().recipientId == existing().recipientId &&
+        incoming().senderId == existing().senderId &&
+        incoming().title == existing().title &&
+        incoming().message == existing().message &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().read == true &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['read']);
+    }
+
+    // Collection 7: Interactive Community Finder Lounge Messages (/channel_messages/{messageId})
+    match /channel_messages/{messageId} {
+      allow get: if isSignedIn() &&
+        isValidId(messageId) &&
+        (resource == null || existing().channelId in [
+          'general-sightings',
+          'found-photo-drops',
+          'timepieces-jewelry',
+          'tech-audio-gear',
+          'bags-keys-documents'
+        ]);
+      allow list: if isSignedIn() &&
+        (resource.data.senderId == request.auth.uid ||
+         resource.data.channelId in [
+           'general-sightings',
+           'found-photo-drops',
+           'timepieces-jewelry',
+           'tech-audio-gear',
+           'bags-keys-documents'
+         ]);
+      allow create: if isVerifiedUser() &&
+        isValidId(messageId) &&
+        isValidChannelMessage(incoming()) &&
+        incoming().id == messageId &&
+        incoming().createdAt == request.time;
+      allow update: if isVerifiedUser() &&
+        isValidId(messageId) &&
+        isValidChannelMessage(incoming()) &&
+        existing().senderId == request.auth.uid &&
+        incoming().id == existing().id &&
+        incoming().channelId == existing().channelId &&
+        incoming().senderId == existing().senderId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['sightedCount', 'helpfulCount']);
+    }
+  }
+}
