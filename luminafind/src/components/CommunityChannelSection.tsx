@@ -54,7 +54,7 @@ const CHANNELS: {
   {
     id: 'general-sightings',
     name: 'general-lost-and-found',
-    description: 'Live community sightings, found item drops, and owner Q&A across San Francisco.',
+    description: 'Live campus sightings, found item drops, and owner Q&A across Annamacharya College, Boyanapalli.',
     defaultCategory: 'Timepieces',
   },
   {

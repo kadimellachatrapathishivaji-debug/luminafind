@@ -261,7 +261,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
             <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-slate-950/30 to-transparent flex items-end p-5">
               <div className="text-white space-y-1">
                 <p className="text-xs font-mono text-sky-300">
-                  Active Detective Telemetry · San Francisco Sector
+                  Active Detective Telemetry · Annamacharya College, Boyanapalli
                 </p>
                 <p className="text-sm font-semibold">
                   Real-Time Multimodal &amp; Haversine Verification

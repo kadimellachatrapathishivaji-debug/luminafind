@@ -189,10 +189,65 @@ export const PRESET_LOCATIONS: {
   latitude: number;
   longitude: number;
 }[] = [
-  { name: 'Ferry Building Marketplace, San Francisco', latitude: 37.7955, longitude: -122.3937 },
-  { name: 'Embarcadero BART Plaza, San Francisco', latitude: 37.7929, longitude: -122.3968 },
-  { name: 'Salesforce Transit Center Grand Hall, SF', latitude: 37.7897, longitude: -122.3961 },
-  { name: 'Mission Dolores Park North Lawn, SF', latitude: 37.7604, longitude: -122.4271 },
-  { name: 'SFMOMA 3rd Street Atrium, San Francisco', latitude: 37.7857, longitude: -122.4011 },
-  { name: 'Caltrain 4th & King Station Concourse, SF', latitude: 37.7764, longitude: -122.3943 },
+  {
+    name: 'College Canteen & Cafeteria, Annamacharya College, Boyanapalli',
+    latitude: 14.1831,
+    longitude: 79.1664,
+  },
+  {
+    name: 'Main Building (Administrative & Principal Block), Annamacharya College, Boyanapalli',
+    latitude: 14.1833,
+    longitude: 79.1666,
+  },
+  {
+    name: 'New Building (Academic & Smart Classroom Block), Annamacharya College, Boyanapalli',
+    latitude: 14.1837,
+    longitude: 79.1670,
+  },
+  {
+    name: 'Central Library & Digital Resource Center, Annamacharya College, Boyanapalli',
+    latitude: 14.1835,
+    longitude: 79.1662,
+  },
+  {
+    name: 'CSE, AI & Data Science Lab Block, Annamacharya College, Boyanapalli',
+    latitude: 14.1839,
+    longitude: 79.1668,
+  },
+  {
+    name: 'ECE & EEE Departmental Block, Annamacharya College, Boyanapalli',
+    latitude: 14.1829,
+    longitude: 79.1669,
+  },
+  {
+    name: 'Mechanical & Civil Engineering Block, Annamacharya College, Boyanapalli',
+    latitude: 14.1826,
+    longitude: 79.1665,
+  },
+  {
+    name: 'PG Block (MBA & MCA Wing), Annamacharya College, Boyanapalli',
+    latitude: 14.1841,
+    longitude: 79.1663,
+  },
+  {
+    name: 'Main Auditorium & Seminar Hall, Annamacharya College, Boyanapalli',
+    latitude: 14.1834,
+    longitude: 79.1672,
+  },
+  {
+    name: 'Sankeerthana Gents Hostel Block, Annamacharya College, Boyanapalli',
+    latitude: 14.1822,
+    longitude: 79.1660,
+  },
+  {
+    name: "Bahudha Women's Hostel Block, Annamacharya College, Boyanapalli",
+    latitude: 14.1844,
+    longitude: 79.1659,
+  },
+  {
+    name: 'Main Gate & Sports Ground, Annamacharya College, Boyanapalli',
+    latitude: 14.1828,
+    longitude: 79.1658,
+  },
 ];
+

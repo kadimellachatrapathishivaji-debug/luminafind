@@ -401,7 +401,7 @@ export const ReportModal: React.FC<ReportModalProps> = ({
                 htmlFor="report-location-select"
                 className="block text-xs font-semibold text-slate-900 dark:text-slate-100"
               >
-                Location Landmark
+                Annamacharya College (Boyanapalli) Campus Building / Location
               </label>
               <select
                 id="report-location-select"

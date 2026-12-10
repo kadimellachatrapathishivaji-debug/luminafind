@@ -28,7 +28,7 @@
 - **Gemini API (`@google/genai`)**: Server-side endpoints in `server.ts` using `gemini-2.5-flash` with strict `Type.OBJECT` response schemas.
 - **Firebase Authentication**: Google Sign-In via `signInWithPopup` and `GoogleAuthProvider`.
 - **Cloud Firestore**: Real-time persistence across `/users`, `/users/{userId}/private`, `/items`, `/item_secrets`, `/matches`, `/verifications`, and `/notifications`, hardened with Eight-Pillar `firestore.rules`.
-- **Zero-Crash Demo Mode Fallback**: Automatically operates with realistic pre-seeded San Francisco lost & found cases and local persistence when previewed without live credentials.
+- **Zero-Crash Demo Mode Fallback**: Automatically operates with Annamacharya College (AITS), New Boyanapalli campus building presets and local persistence when previewed without live credentials.
 
 ---
 

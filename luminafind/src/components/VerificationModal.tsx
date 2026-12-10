@@ -154,15 +154,19 @@ export const VerificationModal: React.FC<VerificationModalProps> = ({
               </h3>
               <p className="text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
                 {match.handoffSummary ||
-                  `Meet at the staffed public concierge desk at ${
-                    foundItem?.locationName || 'Embarcadero Plaza'
-                  } during daylight hours.`}
+                  `Meet at the staffed administrative reception desk at ${
+                    foundItem?.locationName ||
+                    'Main Building, Annamacharya College, Boyanapalli'
+                  } during college hours.`}
               </p>
 
               <ul className="space-y-2 text-xs text-slate-800 dark:text-slate-200">
                 {(
                   match.handoffChecklist || [
-                    `Coordinate pickup at the staffed security desk at ${foundItem?.locationName || 'Embarcadero Plaza'}`,
+                    `Coordinate pickup at the staffed reception or security desk at ${
+                      foundItem?.locationName ||
+                      'Main Building, Annamacharya College, Boyanapalli'
+                    }`,
                     'Confirm matching LuminaFind Case ID on both devices before handoff',
                     'Inspect the physical caseback/engraving trait together on-site',
                     'Mark the item as Recovered below to close the case log',
