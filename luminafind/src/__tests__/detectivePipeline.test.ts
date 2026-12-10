@@ -144,4 +144,48 @@ describe('4-Agent Detective Pipeline & State Machine', () => {
     expect(directMatch.status).toBe('Pending Verification');
     expect(directMatch.challengeQuestions).toEqual(questions);
   });
+
+  it('evaluates user context logically to recommend the highest-priority detective action', async () => {
+    const { evaluateUserContextDecision } = await import(
+      '../agents/detectivePipeline'
+    );
+
+    const emptyContext = evaluateUserContextDecision({
+      userUid: 'user_1',
+      isLiveAuthenticated: false,
+      items: [],
+      matches: [],
+      unreadNotifCount: 0,
+    });
+    expect(emptyContext.openReportModalType).toBe('found');
+    expect(emptyContext.campusCheckpoint).toContain('Annamacharya College');
+
+    const matchedContext = evaluateUserContextDecision({
+      userUid: 'user_1',
+      isLiveAuthenticated: true,
+      items: [SAMPLE_LOST_ITEM, SAMPLE_FOUND_NEAR],
+      matches: [
+        {
+          id: 'match_1',
+          lostItemId: SAMPLE_LOST_ITEM.id,
+          foundItemId: SAMPLE_FOUND_NEAR.id,
+          ownerId: 'user_1',
+          overallScore: 93,
+          semanticScore: 95,
+          spatialScore: 92,
+          temporalScore: 90,
+          distanceKm: 0.12,
+          timeDeltaHours: 1,
+          reasoning: 'Matched at Annamacharya College',
+          status: 'Matched',
+          createdAt: '2026-12-09T10:20:00.000Z',
+          updatedAt: '2026-12-09T10:20:00.000Z',
+        },
+      ],
+      unreadNotifCount: 1,
+    });
+    expect(matchedContext.priorityLevel).toBe('high');
+    expect(matchedContext.targetPage).toBe('pipeline');
+  });
 });
+

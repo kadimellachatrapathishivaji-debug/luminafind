@@ -557,3 +557,111 @@ export async function executeOwnershipVerificationPipeline(params: {
     logs,
   };
 }
+
+export interface ContextDecisionRecommendation {
+  priorityLevel: 'high' | 'medium' | 'normal';
+  decisionHeadline: string;
+  contextualReasoning: string;
+  recommendedActionLabel: string;
+  targetPage: 'intro' | 'feed' | 'community' | 'pipeline' | 'dashboard';
+  openReportModalType?: 'lost' | 'found';
+  campusCheckpoint: string;
+}
+
+/**
+ * Context-Aware Detective Assistant Decision Engine:
+ * Evaluates the user's current authentication state, personal reports, active matches,
+ * and unread notifications to recommend the highest-priority logical next action.
+ */
+export function evaluateUserContextDecision(params: {
+  userUid: string;
+  isLiveAuthenticated: boolean;
+  items: ItemReport[];
+  matches: ItemMatch[];
+  unreadNotifCount: number;
+}): ContextDecisionRecommendation {
+  const userMatches = params.matches.filter(
+    (m) => m.ownerId === params.userUid || !params.isLiveAuthenticated
+  );
+
+  const verifiedPendingHandoff = userMatches.find(
+    (m) => m.status === 'Verified'
+  );
+  if (verifiedPendingHandoff) {
+    const foundItem = params.items.find(
+      (i) => i.id === verifiedPendingHandoff.foundItemId
+    );
+    const checkpoint =
+      foundItem?.locationName ||
+      'Main Building (Administrative & Principal Block), Annamacharya College, Boyanapalli';
+    return {
+      priorityLevel: 'high',
+      decisionHeadline: 'Stage 4 Ready: Ownership Verified — Complete Campus Handoff',
+      contextualReasoning: `Your claim scored ${
+        verifiedPendingHandoff.verificationConfidence || 94
+      }% confidence. Coordinate safe pickup at ${checkpoint} and mark the case as Recovered.`,
+      recommendedActionLabel: 'Open Verified Handoff Checklist',
+      targetPage: 'dashboard',
+      campusCheckpoint: checkpoint,
+    };
+  }
+
+  const unverifiedMatch = userMatches.find(
+    (m) => m.status === 'Matched' || m.status === 'Pending Verification'
+  );
+  if (unverifiedMatch) {
+    const foundItem = params.items.find(
+      (i) => i.id === unverifiedMatch.foundItemId
+    );
+    const checkpoint =
+      foundItem?.locationName ||
+      'College Canteen & Cafeteria, Annamacharya College, Boyanapalli';
+    return {
+      priorityLevel: 'high',
+      decisionHeadline: `Stage 2 Flagged a ${unverifiedMatch.overallScore}% Spatio-Temporal Match`,
+      contextualReasoning: `A correlated report near ${checkpoint} awaits Stage 3 blind detail verification to confirm true ownership.`,
+      recommendedActionLabel: 'Verify Ownership in Pipeline',
+      targetPage: 'pipeline',
+      campusCheckpoint: checkpoint,
+    };
+  }
+
+  if (params.items.length === 0) {
+    return {
+      priorityLevel: 'normal',
+      decisionHeadline: 'Fresh Workspace Ready · Annamacharya College, Boyanapalli',
+      contextualReasoning:
+        'No active cases logged yet. Upload a photo of a found item (with hidden verification questions) or report a lost item on campus to trigger the 4-Agent Gemini 2.5 Flash pipeline.',
+      recommendedActionLabel: 'Upload Found Item Photo',
+      targetPage: 'feed',
+      openReportModalType: 'found',
+      campusCheckpoint:
+        'Main Building (Administrative & Principal Block), Annamacharya College, Boyanapalli',
+    };
+  }
+
+  if (params.unreadNotifCount > 0) {
+    return {
+      priorityLevel: 'medium',
+      decisionHeadline: `${params.unreadNotifCount} Unread Detective Alert(s) in Your Dashboard`,
+      contextualReasoning:
+        'Review recent match correlations and Stage 3 verification updates recorded for your campus reports.',
+      recommendedActionLabel: 'Review Dashboard Alerts',
+      targetPage: 'dashboard',
+      campusCheckpoint:
+        'Central Library & Digital Resource Center, Annamacharya College, Boyanapalli',
+    };
+  }
+
+  return {
+    priorityLevel: 'normal',
+    decisionHeadline: `${params.items.length} Active Campus Report(s) Monitored by 4-Agent Pipeline`,
+    contextualReasoning:
+      'Browse the Live Feed to answer finder verification prompts or share photo sightings in the Finder Lounge channels.',
+    recommendedActionLabel: 'Explore Live Campus Feed',
+    targetPage: 'feed',
+    campusCheckpoint:
+      'College Canteen & Cafeteria, Annamacharya College, Boyanapalli',
+  };
+}
+
